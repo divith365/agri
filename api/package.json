@@ -1,0 +1,12 @@
+{
+  "name": "@agri/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agri/shared": "*",
+    "hono": "^4.13.28"
+  }
+}

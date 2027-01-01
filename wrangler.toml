@@ -1,0 +1,45 @@
+name = "uas-dharwad-valuation-poc"
+pages_build_output_dir = "web/dist"
+compatibility_date = "2026-01-01"
+
+[vars]
+ENVIRONMENT = "production"
+
+# Default / Production D1 & R2 bindings (local `wrangler pages dev` emulates these under `.wrangler/state`)
+[[d1_databases]]
+binding = "DB"
+database_name = "agri-valuation-prod"
+database_id = "b0b569b8-841e-4d69-bf60-4b001108ea9d"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "agri-valuation-prod-bucket"
+
+# Preview environment (non-main branches)
+[env.preview]
+vars = { ENVIRONMENT = "preview" }
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "agri-valuation-preview"
+database_id = "ad5162dd-bd82-4570-8dd6-cbc2deb2655f"
+migrations_dir = "migrations"
+
+[[env.preview.r2_buckets]]
+binding = "R2"
+bucket_name = "agri-valuation-preview-bucket"
+
+# Production environment (main branch)
+[env.production]
+vars = { ENVIRONMENT = "production" }
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "agri-valuation-prod"
+database_id = "b0b569b8-841e-4d69-bf60-4b001108ea9d"
+migrations_dir = "migrations"
+
+[[env.production.r2_buckets]]
+binding = "R2"
+bucket_name = "agri-valuation-prod-bucket"

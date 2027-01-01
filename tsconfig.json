@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@agri/shared": ["shared/src/index.ts"],
+      "@agri/shared/*": ["shared/src/*"],
+      "@agri/api": ["api/src/index.ts"],
+      "@agri/api/*": ["api/src/*"]
+    }
+  },
+  "include": [
+    "shared/src/**/*.ts",
+    "api/src/**/*.ts",
+    "functions/**/*.ts",
+    "tests/**/*.ts"
+  ]
+}

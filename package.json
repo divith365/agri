@@ -1,0 +1,30 @@
+{
+  "name": "uas-dharwad-valuation-poc",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "api",
+    "web"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace=web run dev",
+    "dev:pages": "wrangler pages dev --port 8788",
+    "build": "npm --workspace=web run build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:preview": "wrangler d1 migrations apply DB --remote --env preview",
+    "db:migrate:prod": "wrangler d1 migrations apply DB --remote --env production",
+    "seed:moderator": "node scripts/seed-moderator.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "@types/node": "^26.6.12",
+    "miniflare": "^5.20261217.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.177.0"
+  }
+}
