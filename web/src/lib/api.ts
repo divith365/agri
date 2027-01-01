@@ -154,6 +154,11 @@ export const api = {
         body: JSON.stringify(payload)
       }),
     getPaper: (id: string) => request<PaperStructureDTO>(`/api/admin/papers/${id}`),
+    uploadPaperFile: (paperId: string, formData: FormData) =>
+      request<{ ok: boolean; kind: string; filename: string }>(`/api/admin/papers/${paperId}/files`, {
+        method: 'POST',
+        body: formData
+      }),
     updatePaper: (id: string, payload: Partial<PaperDTO>) =>
       request<{ paper: PaperDTO }>(`/api/admin/papers/${id}`, {
         method: 'PATCH',

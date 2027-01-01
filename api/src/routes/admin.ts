@@ -1525,6 +1525,60 @@ adminRoutes.get('/papers/:id/files/:kind', async (c) => {
   return streamR2Object(c, file.r2_key, 'application/pdf');
 });
 
+adminRoutes.post('/papers/:id/files', async (c) => {
+  const actor = c.get('user');
+  const paperId = c.req.param('id');
+  const paper = await c.env.DB.prepare('SELECT id FROM papers WHERE id = ?').bind(paperId).first();
+  if (!paper) return c.json({ error: 'Paper not found' }, 404);
+
+  const form = await c.req.formData().catch(() => null);
+  if (!form) return c.json({ error: 'Multipart form data required' }, 400);
+
+  const kind = form.get('kind');
+  const file = form.get('file');
+  if (kind !== 'question_paper' && kind !== 'answer_key') {
+    return c.json({ error: 'kind must be "question_paper" or "answer_key"' }, 400);
+  }
+  if (!(file instanceof File)) {
+    return c.json({ error: 'PDF file is required' }, 400);
+  }
+
+  const folder = kind === 'question_paper' ? 'question-paper' : 'answer-key';
+  const r2Key = `papers/${paperId}/${folder}/v${Date.now()}.pdf`;
+  await c.env.R2.put(r2Key, await file.arrayBuffer(), {
+    httpMetadata: { contentType: 'application/pdf' }
+  });
+
+  const existing = await c.env.DB.prepare('SELECT id FROM paper_files WHERE paper_id = ? AND kind = ?')
+    .bind(paperId, kind)
+    .first<{ id: string }>();
+
+  if (existing) {
+    await c.env.DB.prepare(
+      'UPDATE paper_files SET r2_key = ?, filename = ?, uploaded_by = ? WHERE id = ?'
+    )
+      .bind(r2Key, file.name, actor.id, existing.id)
+      .run();
+  } else {
+    await c.env.DB.prepare(
+      'INSERT INTO paper_files (id, paper_id, kind, r2_key, filename, uploaded_by) VALUES (?, ?, ?, ?, ?, ?)'
+    )
+      .bind(crypto.randomUUID(), paperId, kind, r2Key, file.name, actor.id)
+      .run();
+  }
+
+  await writeAuditLog(c.env.DB, {
+    userId: actor.id,
+    action: 'paper_file_uploaded',
+    entity: 'paper',
+    entityId: paperId,
+    detail: { kind, filename: file.name },
+    ipAddress: c.get('clientIp')
+  });
+
+  return c.json({ ok: true, kind, filename: file.name }, 201);
+});
+
 adminRoutes.post('/papers/:id/release', async (c) => {
   const paperId = c.req.param('id');
   const paper = await c.env.DB.prepare('SELECT * FROM papers WHERE id = ?').bind(paperId).first<PaperRow>();

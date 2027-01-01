@@ -20,6 +20,7 @@ import type {
   ReviewerMapDTO,
   UserDTO
 } from '@agri/shared';
+import { ModeratorStructureBuilder } from '../../components/ModeratorStructureBuilder';
 import { api } from '../../lib/api';
 import {
   downloadQuestionTemplate,
@@ -583,39 +584,15 @@ export function PapersPage() {
                       </div>
                     )}
 
-                    {paperDetail.sections.map((sec) => {
-                      const secQs = paperDetail.questions.filter((q) => q.sectionId === sec.id);
-                      return (
-                        <div key={sec.id} className="rounded-lg border border-slate-200">
-                          <div className="flex items-center justify-between bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-800">
-                            <span>{sec.name}</span>
-                            <span>
-                              {sec.answerAnyN ? `Answer any ${sec.answerAnyN}` : 'Answer all'}
-                            </span>
-                          </div>
-                          <div className="divide-y divide-slate-100">
-                            {secQs.map((q) => (
-                              <div
-                                key={q.id}
-                                className={`flex items-center justify-between px-4 py-2 text-xs ${
-                                  q.parentId ? 'pl-8 bg-slate-50/40' : ''
-                                }`}
-                              >
-                                <div>
-                                  <span className="font-semibold text-slate-900">Q{q.number}</span>
-                                  {q.text && <span className="ml-2 text-slate-600">{q.text}</span>}
-                                </div>
-                                <div className="flex items-center gap-3 text-slate-500">
-                                  {q.paperPage && <span>QP p.{q.paperPage}</span>}
-                                  {q.keyPage && <span>Key p.{q.keyPage}</span>}
-                                  <span className="font-semibold text-slate-900">{q.maxHalfMarks / 2}m</span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
+                    <ModeratorStructureBuilder
+                      paper={paperDetail.paper}
+                      initialSections={paperDetail.sections}
+                      initialQuestions={paperDetail.questions}
+                      onUpdated={async () => {
+                        await loadSelected(paperDetail.paper.id);
+                        await loadPapers();
+                      }}
+                    />
                   </div>
                 )}
 
