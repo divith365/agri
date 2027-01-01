@@ -136,25 +136,28 @@ authRoutes.post('/login', async (c) => {
   const sessionId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
 
-  await c.env.DB.batch([
-    c.env.DB.prepare(
-      `UPDATE users
-       SET failed_attempts = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-       WHERE id = ?`
-    ).bind(user.id),
+  const batchStmts: D1PreparedStatement[] = [
     c.env.DB.prepare(
       `INSERT INTO sessions (id, user_id, token_hash, expires_at, ip_address)
        VALUES (?, ?, ?, ?, ?)`
-    ).bind(sessionId, user.id, tokenHash, expiresAt, clientIp)
-  ]);
+    ).bind(sessionId, user.id, tokenHash, expiresAt, clientIp),
+    c.env.DB.prepare(
+      `INSERT INTO audit_log (id, user_id, action, entity, entity_id, detail, ip_address)
+       VALUES (?, ?, 'login_success', 'session', ?, '{}', ?)`
+    ).bind(crypto.randomUUID(), user.id, sessionId, clientIp)
+  ];
 
-  await writeAuditLog(c.env.DB, {
-    userId: user.id,
-    action: 'login_success',
-    entity: 'session',
-    entityId: sessionId,
-    ipAddress: clientIp
-  });
+  if (user.failed_attempts > 0) {
+    batchStmts.unshift(
+      c.env.DB.prepare(
+        `UPDATE users
+         SET failed_attempts = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE id = ?`
+      ).bind(user.id)
+    );
+  }
+
+  await c.env.DB.batch(batchStmts);
 
   setSessionCookie(c, sessionToken);
   return c.json({

@@ -1,21 +1,42 @@
+import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { canAccessRoute, ROLE_HOME_PATH } from '@agri/shared';
-import type { ReactNode } from 'react';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AppShell } from './components/AppShell';
 import { ChangePinPage } from './pages/ChangePinPage';
 import { LoginPage } from './pages/LoginPage';
-import { DashboardPage } from './pages/moderator/DashboardPage';
-import { PapersPage } from './pages/moderator/PapersPage';
-import { ScanAssignmentsPage } from './pages/moderator/ScanAssignmentsPage';
-import { StudentsPage } from './pages/moderator/StudentsPage';
-import { UsersPage } from './pages/moderator/UsersPage';
-import { ReviewerBookletPage } from './pages/reviewer/ReviewerBookletPage';
-import { ReviewerQueuePage } from './pages/reviewer/ReviewerQueuePage';
 import { AccessDeniedPage } from './pages/RoleWorkspaces';
-import { ScanWorkspacePage } from './pages/scan/ScanWorkspacePage';
-import { ValuatorBookletPage } from './pages/valuator/ValuatorBookletPage';
-import { ValuatorQueuePage } from './pages/valuator/ValuatorQueuePage';
+
+const DashboardPage = lazy(() =>
+  import('./pages/moderator/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const PapersPage = lazy(() =>
+  import('./pages/moderator/PapersPage').then((m) => ({ default: m.PapersPage }))
+);
+const ScanAssignmentsPage = lazy(() =>
+  import('./pages/moderator/ScanAssignmentsPage').then((m) => ({ default: m.ScanAssignmentsPage }))
+);
+const StudentsPage = lazy(() =>
+  import('./pages/moderator/StudentsPage').then((m) => ({ default: m.StudentsPage }))
+);
+const UsersPage = lazy(() =>
+  import('./pages/moderator/UsersPage').then((m) => ({ default: m.UsersPage }))
+);
+const ReviewerBookletPage = lazy(() =>
+  import('./pages/reviewer/ReviewerBookletPage').then((m) => ({ default: m.ReviewerBookletPage }))
+);
+const ReviewerQueuePage = lazy(() =>
+  import('./pages/reviewer/ReviewerQueuePage').then((m) => ({ default: m.ReviewerQueuePage }))
+);
+const ScanWorkspacePage = lazy(() =>
+  import('./pages/scan/ScanWorkspacePage').then((m) => ({ default: m.ScanWorkspacePage }))
+);
+const ValuatorBookletPage = lazy(() =>
+  import('./pages/valuator/ValuatorBookletPage').then((m) => ({ default: m.ValuatorBookletPage }))
+);
+const ValuatorQueuePage = lazy(() =>
+  import('./pages/valuator/ValuatorQueuePage').then((m) => ({ default: m.ValuatorQueuePage }))
+);
 
 function LoadingScreen() {
   return (
@@ -68,7 +89,8 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
+        <Suspense fallback={<LoadingScreen />}>
+          <Routes>
           <Route path="/" element={<HomeRedirect />} />
           <Route
             path="/login"
@@ -176,7 +198,8 @@ export function App() {
           />
 
           <Route path="*" element={<HomeRedirect />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   );
