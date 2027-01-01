@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { isValidMobile, isValidPin, ROLE_HOME_PATH } from '@agri/shared';
 import { LockKeyhole, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { PinInput } from '../components/PinInput';
 import { api, ApiError } from '../lib/api';
 
 export function LoginPage() {
@@ -92,17 +93,12 @@ export function LoginPage() {
               <label htmlFor="pin" className="block text-sm font-medium text-slate-700">
                 6-Digit PIN
               </label>
-              <input
+              <PinInput
                 id="pin"
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                autoComplete="current-password"
-                placeholder="••••••"
                 value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tracking-widest shadow-xs focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                required
+                onChange={setPin}
+                placeholder="••••••"
+                autoComplete="current-password"
               />
             </div>
 

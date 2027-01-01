@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { isValidPin, ROLE_HOME_PATH } from '@agri/shared';
 import { AlertTriangle, KeyRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { PinInput } from '../components/PinInput';
 import { api, ApiError } from '../lib/api';
 
 export function ChangePinPage() {
@@ -79,48 +80,21 @@ export function ChangePinPage() {
             <label htmlFor="currentPin" className="block text-sm font-medium text-slate-700">
               Current PIN
             </label>
-            <input
-              id="currentPin"
-              type="password"
-              inputMode="numeric"
-              maxLength={6}
-              value={currentPin}
-              onChange={(e) => setCurrentPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tracking-widest focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-              required
-            />
+            <PinInput id="currentPin" value={currentPin} onChange={setCurrentPin} />
           </div>
 
           <div>
             <label htmlFor="newPin" className="block text-sm font-medium text-slate-700">
               New 6-Digit PIN
             </label>
-            <input
-              id="newPin"
-              type="password"
-              inputMode="numeric"
-              maxLength={6}
-              value={newPin}
-              onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tracking-widest focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-              required
-            />
+            <PinInput id="newPin" value={newPin} onChange={setNewPin} />
           </div>
 
           <div>
             <label htmlFor="confirmPin" className="block text-sm font-medium text-slate-700">
               Confirm New PIN
             </label>
-            <input
-              id="confirmPin"
-              type="password"
-              inputMode="numeric"
-              maxLength={6}
-              value={confirmPin}
-              onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tracking-widest focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-              required
-            />
+            <PinInput id="confirmPin" value={confirmPin} onChange={setConfirmPin} />
           </div>
 
           <div className="flex items-center gap-3 pt-1">
