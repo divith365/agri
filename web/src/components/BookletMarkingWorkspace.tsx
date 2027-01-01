@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Pen,
   RotateCcw,
+  Save,
   Search,
   Send,
   Undo2
@@ -134,6 +135,47 @@ export function BookletMarkingWorkspace({
     [workspace.questions]
   );
 
+  // Periodic 30-second draft autosave
+  useEffect(() => {
+    if (readOnly) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      void saveDraft(true);
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [readOnly, marksArray, rowVersion, currentPage?.id, strokesByPage]);
+
+  async function saveDraft(isAuto = false) {
+    if (readOnly) return;
+    setSaving(true);
+    setErrorMsg('');
+    try {
+      if (marksArray.length > 0) {
+        const res =
+          mode === 'valuator'
+            ? await api.valuation.saveMarks(workspace.booklet.id, rowVersion, marksArray)
+            : await api.review.overrideMarks(workspace.booklet.id, rowVersion, marksArray);
+        setRowVersion(res.rowVersion);
+      }
+      if (workspace.paper.annotateOn && currentPage) {
+        const strokes = strokesByPage.get(currentPage.id) ?? [];
+        if (strokes.length > 0) {
+          if (mode === 'valuator') {
+            await api.valuation.saveAnnotations(workspace.booklet.id, currentPage.id, strokes);
+          } else {
+            await api.review.saveAnnotations(workspace.booklet.id, currentPage.id, strokes);
+          }
+        }
+      }
+      const timeStr = new Date().toLocaleTimeString();
+      setStatusMsg(isAuto ? `Autosaved at ${timeStr}` : `Draft saved at ${timeStr}`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to save draft');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function persistMark(entry: MarkEntryInput) {
     if (readOnly) return;
     const nextMap = new Map(marksMap);
@@ -147,7 +189,7 @@ export function BookletMarkingWorkspace({
           ? await api.valuation.saveMarks(workspace.booklet.id, rowVersion, [entry])
           : await api.review.overrideMarks(workspace.booklet.id, rowVersion, [entry]);
       setRowVersion(res.rowVersion);
-      setStatusMsg('Saved');
+      setStatusMsg(`Saved at ${new Date().toLocaleTimeString()}`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to save marks');
     } finally {
@@ -317,6 +359,18 @@ export function BookletMarkingWorkspace({
           <div className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
             Total: {formatHalfMarks(liveSummary.totalHalfMarks)} / {formatHalfMarks(liveSummary.maxHalfMarks)}
           </div>
+
+          {!readOnly && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void saveDraft(false)}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              <Save className="h-3.5 w-3.5" />
+              Save Draft
+            </button>
+          )}
 
           {mode === 'valuator' && !readOnly && (
             <>
