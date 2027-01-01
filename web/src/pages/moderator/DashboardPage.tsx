@@ -6,6 +6,7 @@ import { api } from '../../lib/api';
 
 export function DashboardPage() {
   const [stats, setStats] = useState<DashboardStatsDTO | null>(null);
+  const [paperFilter, setPaperFilter] = useState<'all' | 'approved' | 'rescan'>('all');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -21,6 +22,12 @@ export function DashboardPage() {
   if (!stats) {
     return <div className="p-8 text-center text-sm text-slate-500">Loading analytics...</div>;
   }
+
+  const filteredPapers = stats.papers.filter((p) => {
+    if (paperFilter === 'approved') return p.approvedCount + p.publishedCount > 0;
+    if (paperFilter === 'rescan') return p.rescanCount > 0;
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -40,21 +47,38 @@ export function DashboardPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <Link
+          to="/moderator/papers"
+          className="block rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-emerald-400 hover:bg-emerald-50/20"
+        >
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Total Papers</span>
             <BookOpen className="h-4 w-4 text-emerald-700" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">{stats.totalPapers}</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="mt-1 text-[11px] font-medium text-emerald-700">Open Papers →</div>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setPaperFilter('all')}
+          className={`rounded-xl border bg-white p-4 text-left shadow-xs transition hover:border-blue-400 ${
+            paperFilter === 'all' ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200'
+          }`}
+        >
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Total Booklets</span>
             <Layers className="h-4 w-4 text-blue-600" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">{stats.totalBooklets}</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="mt-1 text-[11px] text-slate-500">Show all papers</div>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPaperFilter((f) => (f === 'approved' ? 'all' : 'approved'))}
+          className={`rounded-xl border bg-white p-4 text-left shadow-xs transition hover:border-emerald-400 ${
+            paperFilter === 'approved' ? 'border-emerald-600 ring-2 ring-emerald-500/20' : 'border-slate-200'
+          }`}
+        >
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Approved / Published</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
@@ -62,19 +86,38 @@ export function DashboardPage() {
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {(stats.bookletsByState['approved'] ?? 0) + (stats.bookletsByState['published'] ?? 0)}
           </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="mt-1 text-[11px] text-slate-500">Filter approved papers</div>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPaperFilter((f) => (f === 'rescan' ? 'all' : 'rescan'))}
+          className={`rounded-xl border bg-white p-4 text-left shadow-xs transition hover:border-amber-400 ${
+            paperFilter === 'rescan' ? 'border-amber-600 ring-2 ring-amber-500/20' : 'border-slate-200'
+          }`}
+        >
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Open Rescan Requests</span>
             <FileWarning className="h-4 w-4 text-amber-600" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">{stats.openRescans}</div>
-        </div>
+          <div className="mt-1 text-[11px] text-slate-500">Filter rescan papers</div>
+        </button>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div className="border-b border-slate-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-900">Paper Progress</h2>
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+          <h2 className="text-sm font-semibold text-slate-900">
+            Paper Progress {paperFilter !== 'all' && `(${paperFilter})`}
+          </h2>
+          {paperFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setPaperFilter('all')}
+              className="text-xs font-medium text-emerald-700 hover:underline"
+            >
+              Show All
+            </button>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -91,17 +134,19 @@ export function DashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {stats.papers.length === 0 ? (
+              {filteredPapers.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-6 text-center text-slate-500">
-                    No papers configured yet.
+                    No papers match this filter.
                   </td>
                 </tr>
               ) : (
-                stats.papers.map((p) => (
+                filteredPapers.map((p) => (
                   <tr key={p.id} className="hover:bg-slate-50">
                     <td className="px-4 py-2.5 font-medium text-slate-900">
-                      {p.subjectCode} — {p.subjectName}
+                      <Link to="/moderator/papers" className="text-emerald-800 hover:underline">
+                        {p.subjectCode} — {p.subjectName}
+                      </Link>
                     </td>
                     <td className="px-4 py-2.5 text-slate-600">
                       {p.year} | {p.programme} | {p.semester}
