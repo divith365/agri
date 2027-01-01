@@ -56,9 +56,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navItems = user.mustChangePin ? [] : ROLE_NAV_ITEMS[user.role];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <div className="min-h-screen bg-slate-100 text-slate-950">
+      <header className="sticky top-0 z-20 border-b border-slate-300 bg-white shadow-xs">
+        <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-3 px-3 py-2.5 sm:px-5">
           <div className="flex items-center gap-6">
             <Link
               to={user.mustChangePin ? '/change-pin' : ROLE_HOME_PATH[user.role]}
@@ -209,7 +209,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-screen-2xl px-3 py-4 sm:px-5 sm:py-6">{children}</main>
     </div>
   );
 }
